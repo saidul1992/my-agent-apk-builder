@@ -1,0 +1,43 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compile & Sign APK
+        run: |
+          set -euo pipefail
+          python3 gen_icon.py
+          SDK="$ANDROID_HOME"
+          BT=$(ls -d "$SDK"/build-tools/34.* "$SDK"/build-tools/35.* "$SDK"/build-tools/* 2>/dev/null | tail -n 1)
+          PLAT=$(ls -d "$SDK"/platforms/android-34/android.jar "$SDK"/platforms/android-*/android.jar 2>/dev/null | tail -n 1)
+          mkdir -p build/gen build/obj build/dex build/res_flat
+          "$BT/aapt2" compile --dir app/res -o build/res_flat/res.zip
+          "$BT/aapt2" link -I "$PLAT" --manifest app/AndroidManifest.xml -A app/assets --java build/gen -o build/unaligned.apk build/res_flat/res.zip
+          javac -source 11 -target 11 -classpath "$PLAT" -d build/obj app/src/com/myagent/helloagent/MainActivity.java build/gen/com/myagent/helloagent/R.java
+          "$BT/d8" --lib "$PLAT" --output build/dex $(find build/obj -name "*.class")
+          (cd build/dex && zip -u ../unaligned.apk classes.dex)
+          "$BT/zipalign" -f -p 4 build/unaligned.apk build/aligned.apk
+          keytool -genkeypair -v -keystore release.keystore -alias appkey -keyalg RSA -keysize 2048 -validity 10000 -storepass myagent2026 -keypass myagent2026 -dname "CN=HelloAgent, O=MyAgent"
+          "$BT/apksigner" sign --ks release.keystore --ks-key-alias appkey --ks-pass pass:myagent2026 --key-pass pass:myagent2026 --out "HelloAgent.apk" build/aligned.apk
+          "$BT/apksigner" verify "HelloAgent.apk"
+      - name: Publish APK Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v-helloagent-1796660898
+          name: "HelloAgent (v-helloagent-1796660898)"
+          files: "HelloAgent.apk"
