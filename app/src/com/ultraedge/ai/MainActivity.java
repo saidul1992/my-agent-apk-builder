@@ -17,7 +17,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
-    private static final String START_URL = "https://ultraedge-ai.onrender.com";
+    private static final String START_URL = "file:///android_asset/index.html";
     private static final int FILE_REQ = 1001;
     private WebView webView;
     private ValueCallback<Uri[]> fileCb;
@@ -27,11 +27,11 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         Window w = getWindow();
         w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-        w.setStatusBarColor(Color.parseColor("#131418"));
-        w.setNavigationBarColor(Color.parseColor("#131418"));
+        w.setStatusBarColor(Color.parseColor("#7C3AED"));
+        w.setNavigationBarColor(Color.parseColor("#7C3AED"));
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#131418"));
+        webView.setBackgroundColor(Color.parseColor("#7C3AED"));
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(webView);
 
