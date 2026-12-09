@@ -28,16 +28,16 @@ jobs:
           mkdir -p build/gen build/obj build/dex build/res_flat
           "$BT/aapt2" compile --dir app/res -o build/res_flat/res.zip
           "$BT/aapt2" link -I "$PLAT" --manifest app/AndroidManifest.xml -A app/assets --java build/gen -o build/unaligned.apk build/res_flat/res.zip
-          javac -source 11 -target 11 -classpath "$PLAT" -d build/obj app/src/com/ultraedge/ai/MainActivity.java build/gen/com/ultraedge/ai/R.java
+          javac -source 11 -target 11 -classpath "$PLAT" -d build/obj app/src/com/ultraedge/photo/MainActivity.java build/gen/com/ultraedge/photo/R.java
           "$BT/d8" --lib "$PLAT" --output build/dex $(find build/obj -name "*.class")
           (cd build/dex && zip -u ../unaligned.apk classes.dex)
           "$BT/zipalign" -f -p 4 build/unaligned.apk build/aligned.apk
-          keytool -genkeypair -v -keystore release.keystore -alias appkey -keyalg RSA -keysize 2048 -validity 10000 -storepass myagent2026 -keypass myagent2026 -dname "CN=UltraEdge, O=MyAgent"
-          "$BT/apksigner" sign --ks release.keystore --ks-key-alias appkey --ks-pass pass:myagent2026 --key-pass pass:myagent2026 --out "UltraEdge.apk" build/aligned.apk
-          "$BT/apksigner" verify "UltraEdge.apk"
+          keytool -genkeypair -v -keystore release.keystore -alias appkey -keyalg RSA -keysize 2048 -validity 10000 -storepass myagent2026 -keypass myagent2026 -dname "CN=UltraEdgePhoto, O=MyAgent"
+          "$BT/apksigner" sign --ks release.keystore --ks-key-alias appkey --ks-pass pass:myagent2026 --key-pass pass:myagent2026 --out "UltraEdgePhoto.apk" build/aligned.apk
+          "$BT/apksigner" verify "UltraEdgePhoto.apk"
       - name: Publish APK Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v-ultraedge-1796855819
-          name: "UltraEdge (v-ultraedge-1796855819)"
-          files: "UltraEdge.apk"
+          tag_name: v-ultraedgephoto-1796855981
+          name: "UltraEdgePhoto (v-ultraedgephoto-1796855981)"
+          files: "UltraEdgePhoto.apk"
