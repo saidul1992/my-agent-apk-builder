@@ -21,7 +21,6 @@ jobs:
       - name: Compile & Sign APK
         run: |
           set -euo pipefail
-          python3 -m pip install --quiet pillow
           python3 gen_icon.py
           SDK="$ANDROID_HOME"
           BT=$(ls -d "$SDK"/build-tools/34.* "$SDK"/build-tools/35.* "$SDK"/build-tools/* 2>/dev/null | tail -n 1)
@@ -39,6 +38,6 @@ jobs:
       - name: Publish APK Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v-ultraedge-iconmatch
-          name: "UltraEdge (Mac-icon match)"
+          tag_name: v-ultraedge-1796855384
+          name: "UltraEdge (v-ultraedge-1796855384)"
           files: "UltraEdge.apk"
