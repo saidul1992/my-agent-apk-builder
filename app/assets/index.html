@@ -1,3 +1,48 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UltraEdge</title>
-<style>body{margin:0;background:#131418;color:#fff;font-family:-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh}</style></head>
-<body><div style="text-align:center"><h2>UltraEdge</h2><p style="opacity:.6">Loading…</p></div></body></html>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>UltraEdge AI</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #7C3AED 0%, #4F46E5 50%, #22D3EE 100%);
+    color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    min-height:100vh; padding:24px; text-align:center;
+  }
+  .logo {
+    width:120px; height:120px; border-radius:28px;
+    background: rgba(255,255,255,0.14);
+    border:1px solid rgba(255,255,255,0.35);
+    display:flex; align-items:center; justify-content:center;
+    font-size:64px; font-weight:800; letter-spacing:-2px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.4);
+    margin-bottom:22px;
+  }
+  h1 { font-size:26px; font-weight:800; letter-spacing:-0.5px; margin-bottom:8px; }
+  p  { font-size:14px; opacity:0.85; max-width:320px; line-height:1.5; margin-bottom:26px; }
+  .btn {
+    display:block; width:100%; max-width:320px; padding:15px; margin:8px 0;
+    border-radius:14px; font-size:16px; font-weight:700; border:none;
+    background:rgba(255,255,255,0.95); color:#4F46E5; cursor:pointer;
+    box-shadow:0 6px 20px rgba(0,0,0,0.25);
+  }
+  .btn.ghost { background:rgba(255,255,255,0.15); color:#fff; border:1px solid rgba(255,255,255,0.4); }
+  .foot { position:fixed; bottom:18px; font-size:11px; opacity:0.6; }
+</style>
+</head>
+<body>
+  <div class="logo">U</div>
+  <h1>UltraEdge AI</h1>
+  <p>Your flagship autonomous AI engineer &amp; quant trading copilot.</p>
+  <button class="btn" onclick="openApp()">Open App</button>
+  <button class="btn ghost" onclick="location.reload()">Refresh</button>
+  <div class="foot">v1.0 &middot; UltraEdge</div>
+<script>
+  function openApp(){ window.location.href = "https://my-agent-live.onrender.com"; }
+</script>
+</body>
+</html>
