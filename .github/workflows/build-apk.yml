@@ -38,6 +38,6 @@ jobs:
       - name: Publish APK Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v-ultraedge-1796855384
-          name: "UltraEdge (v-ultraedge-1796855384)"
+          tag_name: v-ultraedge-1796855819
+          name: "UltraEdge (v-ultraedge-1796855819)"
           files: "UltraEdge.apk"
