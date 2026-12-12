@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.ultraedge.photo"
+    package="com.myagent.virtualroulette"
     android:versionCode="1"
     android:versionName="1.0.0">
 
@@ -13,7 +13,7 @@
         android:allowBackup="true"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="UltraEdge Photo"
+        android:label="Virtual Roulette"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true">
         <activity
