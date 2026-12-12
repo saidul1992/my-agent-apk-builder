@@ -1,222 +1,173 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>UltraEdge Photo</title>
-<style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { height:100%; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
-  body {
-    background: radial-gradient(circle at 30% 20%, #1e1b4b 0%, #0f0a2e 45%, #05030f 100%);
-    color:#fff; display:flex; flex-direction:column; overflow:hidden;
-  }
-  header {
-    padding:18px 20px 14px; display:flex; align-items:center; gap:12px;
-    border-bottom:1px solid rgba(255,255,255,0.08);
-    background:rgba(15,10,46,0.6); backdrop-filter:blur(12px);
-  }
-  .logo {
-    width:40px; height:40px; border-radius:12px;
-    background:linear-gradient(135deg,#7C3AED,#4F46E5 55%,#22D3EE);
-    display:flex; align-items:center; justify-content:center;
-    font-weight:800; font-size:22px; color:#fff;
-    box-shadow:0 4px 18px rgba(124,58,237,0.55);
-  }
-  header h1 { font-size:18px; font-weight:700; letter-spacing:0.3px; }
-  header p { font-size:11px; color:#a5b4fc; margin-top:2px; }
-
-  .gallery {
-    flex:1; overflow-y:auto; padding:16px;
-    display:grid; grid-template-columns:repeat(3,1fr); gap:10px;
-    align-content:start;
-  }
-  .gallery::-webkit-scrollbar { width:0; }
-  .empty {
-    grid-column:1/-1; text-align:center; color:#6b7280;
-    padding:60px 20px; font-size:14px; line-height:1.7;
-  }
-  .empty .big { font-size:52px; margin-bottom:14px; opacity:0.5; }
-  .thumb {
-    position:relative; aspect-ratio:1; border-radius:14px; overflow:hidden;
-    background:#1a1633; border:1px solid rgba(255,255,255,0.08);
-    animation:pop 0.3s ease;
-  }
-  @keyframes pop { from{transform:scale(0.85);opacity:0} to{transform:scale(1);opacity:1} }
-  .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
-  .thumb .del {
-    position:absolute; top:6px; right:6px; width:24px; height:24px;
-    border-radius:50%; background:rgba(0,0,0,0.65); border:none;
-    color:#fff; font-size:14px; line-height:24px; text-align:center;
-    cursor:pointer; backdrop-filter:blur(4px);
-  }
-
-  /* FAB */
-  .fab {
-    position:fixed; bottom:26px; right:22px; width:64px; height:64px;
-    border-radius:50%; border:none; cursor:pointer;
-    background:linear-gradient(135deg,#7C3AED,#4F46E5 55%,#22D3EE);
-    color:#fff; font-size:34px; font-weight:300; line-height:1;
-    display:flex; align-items:center; justify-content:center;
-    box-shadow:0 8px 28px rgba(124,58,237,0.6), 0 0 0 0 rgba(124,58,237,0.5);
-    transition:transform 0.2s, box-shadow 0.2s;
-    animation:pulse 2.4s infinite;
-  }
-  @keyframes pulse {
-    0%{box-shadow:0 8px 28px rgba(124,58,237,0.6),0 0 0 0 rgba(124,58,237,0.5)}
-    70%{box-shadow:0 8px 28px rgba(124,58,237,0.6),0 0 0 18px rgba(124,58,237,0)}
-    100%{box-shadow:0 8px 28px rgba(124,58,237,0.6),0 0 0 0 rgba(124,58,237,0)}
-  }
-  .fab:active { transform:scale(0.9); }
-
-  /* Sheet */
-  .overlay {
-    position:fixed; inset:0; background:rgba(0,0,0,0.6);
-    backdrop-filter:blur(3px); opacity:0; pointer-events:none;
-    transition:opacity 0.25s; z-index:50;
-  }
-  .overlay.show { opacity:1; pointer-events:auto; }
-  .sheet {
-    position:fixed; left:0; right:0; bottom:0; z-index:60;
-    background:#14102b; border-radius:24px 24px 0 0;
-    padding:10px 16px 30px; transform:translateY(110%);
-    transition:transform 0.3s cubic-bezier(0.22,1,0.36,1);
-    border-top:1px solid rgba(255,255,255,0.1);
-  }
-  .sheet.show { transform:translateY(0); }
-  .handle { width:42px; height:4px; border-radius:4px; background:#3f3a5c; margin:6px auto 16px; }
-  .sheet h3 { font-size:15px; margin-bottom:14px; color:#c7d2fe; font-weight:600; }
-  .opt {
-    display:flex; align-items:center; gap:14px; padding:15px 14px;
-    border-radius:16px; background:#1e1940; margin-bottom:10px;
-    cursor:pointer; border:1px solid rgba(255,255,255,0.06);
-    transition:background 0.15s;
-  }
-  .opt:active { background:#2a2356; }
-  .opt .ic {
-    width:44px; height:44px; border-radius:12px; flex-shrink:0;
-    display:flex; align-items:center; justify-content:center; font-size:22px;
-  }
-  .ic-cam { background:linear-gradient(135deg,#7C3AED,#4F46E5); }
-  .ic-gal { background:linear-gradient(135deg,#0891b2,#22D3EE); }
-  .opt .txt b { display:block; font-size:15px; font-weight:600; }
-  .opt .txt span { font-size:12px; color:#9ca3af; }
-  .cancel {
-    width:100%; padding:14px; margin-top:6px; border-radius:16px;
-    background:transparent; border:1px solid rgba(255,255,255,0.12);
-    color:#9ca3af; font-size:15px; font-weight:600; cursor:pointer;
-  }
-  input[type=file] { display:none; }
-  .toast {
-    position:fixed; bottom:110px; left:50%; transform:translateX(-50%) translateY(20px);
-    background:#1e1940; color:#fff; padding:10px 20px; border-radius:30px;
-    font-size:13px; opacity:0; transition:all 0.3s; z-index:80;
-    border:1px solid rgba(124,58,237,0.4); white-space:nowrap;
-  }
-  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Roulette - UltraEdge Edition</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --accent: #f093fb;
+            --success: #4facfe;
+            --danger: #f56565;
+            --warning: #f6ad55;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2d3748;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+        .container { max-width: 400px; margin: 0 auto; padding: 20px; }
+        h1 { text-align: center; padding: 20px 0; color: var(--primary); }
+        .balance { background: var(--card); padding: 15px; border-radius: 10px; margin: 15px 0; text-align: center; font-size: 24px; font-weight: bold; color: var(--primary); }
+        .bet-section { background: var(--card); padding: 15px; border-radius: 10px; margin: 10px 0; }
+        .bet-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+        .bet-btn { padding: 8px; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold; width: 100%; transition: all 0.2s; }
+        .bet-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .red { background: #e53e3e; color: white; }
+        .black { background: #3182ce; color: white; }
+        .green { background: #68d391; color: white; }
+        .number { background: #a0aec0; color: #4a5568; }
+        .chip-display { position: fixed; bottom: 20px; left: 20px; background: var(--card); padding: 15px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); z-index: 100; }
+        .chip-display span { color: var(--danger); font-size: 18px; font-weight: bold; }
+        #spinBtn { width: 100%; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 15px; transition: all 0.3s; }
+        #spinBtn:disabled { background: #a0aec0; cursor: not-allowed; transform: scale(0.95); }
+        #spinBtn:active { transform: scale(0.98); }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 200; }
+        .modal-content { background: var(--card); padding: 30px; border-radius: 15px; text-align: center; min-width: 300px; }
+        .win { color: var(--success); font-size: 24px; margin: 10px 0; }
+        .lose { color: var(--danger); font-size: 24px; margin: 10px 0; }
+    </style>
 </head>
 <body>
+    <div class="container">
+        <h1>🎰 Virtual Roulette</h1>
+        
+        <div class="balance">Chips: <span id="chipCount">1000</span></div>
+        
+        <div class="bet-section">
+            <h3>Bet Amount</h3>
+            <input type="number" id="betAmount" min="1" max="100" value="10" style="width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ccc; border-radius: 5px;">
+        </div>
+        
+        <div class="bet-section">
+            <h3>Pick Your Spot</h3>
+            <div class="bet-options">
+                <button class="bet-btn red" onclick="betNumber(18)">1-18 (Red)</button>
+                <button class="bet-btn black" onclick="betNumber(19-36)">19-36 (Black)</button>
+                <button class="bet-btn green" onclick="betNumber(0)">0 (Green)</button>
+                <button class="bet-btn number" onclick="betNumber(17)">17 (Lucky Number)</button>
+                <button class="bet-btn red" onclick="betNumber(19)">19 (Red)</button>
+                <button class="bet-btn black" onclick="betNumber(20)">20 (Black)</button>
+            </div>
+        </div>
+        
+        <button id="spinBtn" disabled>🎲 Spin Wheel</button>
+    </div>
+    
+    <!-- Win/Lose Modal -->
+    <div id="resultModal" class="modal">
+        <div class="modal-content">
+            <div id="resultText" style="font-size: 48px; margin: 20px 0;"></div>
+            <button onclick="resetGame()" style="padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer;">Play Again</button>
+        </div>
+    </div>
 
-<header>
-  <div class="logo">U</div>
-  <div>
-    <h1>UltraEdge Photo</h1>
-    <p id="count">0 photos</p>
-  </div>
-</header>
-
-<div class="gallery" id="gallery">
-  <div class="empty" id="empty">
-    <div class="big">📸</div>
-    Neeche <b>+</b> dabao<br>Camera ya Gallery se photo add karo
-  </div>
-</div>
-
-<button class="fab" id="fab">+</button>
-
-<div class="overlay" id="overlay"></div>
-<div class="sheet" id="sheet">
-  <div class="handle"></div>
-  <h3>Photo add karo</h3>
-  <div class="opt" id="optCam">
-    <div class="ic ic-cam">📷</div>
-    <div class="txt"><b>Camera</b><span>Abhi photo khincho</span></div>
-  </div>
-  <div class="opt" id="optGal">
-    <div class="ic ic-gal">🖼️</div>
-    <div class="txt"><b>Gallery</b><span>Phone se photo chuno</span></div>
-  </div>
-  <button class="cancel" id="cancel">Cancel</button>
-</div>
-
-<input type="file" id="camInput" accept="image/*" capture="environment">
-<input type="file" id="galInput" accept="image/*" multiple>
-
-<div class="toast" id="toast"></div>
-
-<script>
-  const gallery = document.getElementById('gallery');
-  const empty   = document.getElementById('empty');
-  const countEl = document.getElementById('count');
-  const overlay = document.getElementById('overlay');
-  const sheet   = document.getElementById('sheet');
-  const toast   = document.getElementById('toast');
-  const camInput = document.getElementById('camInput');
-  const galInput = document.getElementById('galInput');
-  let photos = [];
-
-  function openSheet(){ overlay.classList.add('show'); sheet.classList.add('show'); }
-  function closeSheet(){ overlay.classList.remove('show'); sheet.classList.remove('show'); }
-
-  document.getElementById('fab').onclick = openSheet;
-  overlay.onclick = closeSheet;
-  document.getElementById('cancel').onclick = closeSheet;
-
-  document.getElementById('optCam').onclick = () => { closeSheet(); setTimeout(()=>camInput.click(), 250); };
-  document.getElementById('optGal').onclick = () => { closeSheet(); setTimeout(()=>galInput.click(), 250); };
-
-  function showToast(msg){
-    toast.textContent = msg;
-    toast.classList.add('show');
-    clearTimeout(toast._t);
-    toast._t = setTimeout(()=>toast.classList.remove('show'), 1800);
-  }
-
-  function addFiles(files){
-    let added = 0;
-    [...files].forEach(f => {
-      if(!f.type.startsWith('image/')) return;
-      const url = URL.createObjectURL(f);
-      photos.push(url);
-      const div = document.createElement('div');
-      div.className = 'thumb';
-      div.innerHTML = `<img src="${url}" alt="photo"><button class="del">×</button>`;
-      div.querySelector('.del').onclick = (e) => {
-        e.stopPropagation();
-        const i = photos.indexOf(url);
-        if(i > -1) photos.splice(i,1);
-        URL.revokeObjectURL(url);
-        div.remove();
-        updateUI();
-      };
-      gallery.appendChild(div);
-      added++;
-    });
-    updateUI();
-    if(added) showToast(added + ' photo add ho gayi ✅');
-  }
-
-  function updateUI(){
-    const n = photos.length;
-    countEl.textContent = n + (n === 1 ? ' photo' : ' photos');
-    empty.style.display = n ? 'none' : 'block';
-  }
-
-  camInput.onchange = (e) => { addFiles(e.target.files); e.target.value=''; };
-  galInput.onchange = (e) => { addFiles(e.target.files); e.target.value=''; };
-
-  updateUI();
-</script>
+    <script>
+        let chips = 1000;
+        let gameActive = false;
+        
+        // Update chip display
+        function updateChips() {
+            document.getElementById('chipCount').innerText = chips;
+            document.getElementById('spinBtn').disabled = chips <= 0 || !gameActive;
+        }
+        
+        // Place bet
+        function betNumber(number) {
+            if (!gameActive || chips <= 0) return;
+            
+            const betAmount = parseInt(document.getElementById('betAmount').value);
+            if (betAmount > chips) {
+                alert("Aapke paas itne chips nahi hain!");
+                return;
+            }
+            
+            // Remove bet button highlight
+            document.querySelectorAll('.bet-btn').forEach(btn => btn.style.background = '#a0aec0');
+            event.target.style.background = '#667eea';
+            
+            spinWheel(number, betAmount);
+        }
+        
+        // Spin the wheel
+        function spinWheel(betNumber, amount) {
+            gameActive = true;
+            document.getElementById('spinBtn').innerText = "🔄 Spinning...";
+            document.getElementById('spinBtn').disabled = true;
+            
+            // Simulate wheel spin (2 seconds)
+            setTimeout(() => {
+                // Random result - 0-36
+                const result = Math.floor(Math.random() * 37);
+                const resultColor = result === 0 ? "green" : (result <= 10 || result >= 28) ? "red" : "black";
+                
+                // Determine win/loss
+                let resultText = "";
+                let win = false;
+                
+                // Simple win conditions
+                if (result === betNumber) {
+                    win = true;
+                    resultText = `🎉 Bahut Badh! Aapne ${betNumber} par lagaya tha! Result: ${result}`;
+                    chips += amount * 35; // 35:1 payout for single number
+                } else if ((betNumber >= 1 && betNumber <= 18 && result >= 1 && result <= 18) || 
+                           (betNumber >= 19 && betNumber <= 36 && result >= 19 && result <= 36)) {
+                    win = true;
+                    resultText = `🎉 Badh! Aapne range par lagaya tha! Result: ${result} (${resultColor})`;
+                    chips += amount * 2; // 1:1 payout for red/black, high/low
+                } else if (result % 2 === 0 && betNumber % 2 === 0 || result % 2 !== 0 && betNumber % 2 !== 0) {
+                    if (result !== betNumber) {
+                        win = true;
+                        resultText = `🎉 Badh! Aapne parity par lagaya tha! Result: ${result} (${resultColor})`;
+                        chips += amount; // 1:1 payout for odd/even
+                    }
+                }
+                
+                if (!win) {
+                    resultText = `☹️ Haal! Result: ${result} (${resultColor}). Aapke chips gir gaye.`;
+                    chips -= amount;
+                }
+                
+                updateChips();
+                
+                // Show result
+                document.getElementById('resultText').innerText = resultText;
+                document.getElementById('resultModal').style.display = "flex";
+                
+                gameActive = false;
+                document.getElementById('spinBtn').innerText = "🎲 Spin Wheel";
+                document.getElementById('spinBtn').disabled = chips <= 0;
+                
+                if (chips <= 0) {
+                    setTimeout(() => alert("Chips khatam! Game reset ho raha hai..."), 1000);
+                    resetGame();
+                }
+                
+            }, 2000);
+        }
+        
+        // Reset game
+        function resetGame() {
+            chips = 1000;
+            updateChips();
+            document.getElementById('resultModal').style.display = "none";
+            document.querySelectorAll('.bet-btn').forEach(btn => btn.style.background = '#a0aec0');
+        }
+        
+        // Initialize
+        updateChips();
+    </script>
 </body>
 </html>
